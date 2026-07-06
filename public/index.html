@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Modern Web Console</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escape Console</title>
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=swap"
       rel="stylesheet"
@@ -13,12 +14,14 @@
     <div id="console">
       <div id="output"></div>
       <div id="inputLine">
-        <div id="prompt">&gt;</div>
+        <span id="prompt">guest@escape:~$</span>
+        <span id="typed"></span><span id="cursor">&#9608;</span>
         <input
           type="text"
           id="consoleInput"
           autofocus
           autocomplete="off"
+          autocapitalize="off"
           spellcheck="false"
         />
       </div>
