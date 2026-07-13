@@ -1,57 +1,126 @@
+:root {
+  --bg: #050705;
+  --green: #00ff88;
+  --dim: #0a7d47;
+  --err: #ff4d4d;
+  --warn: #ffb454;
+  --flag: #7dffbf;
+}
+
+* { box-sizing: border-box; }
+
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: #000;
-  color: #00ff88;
+  background-color: var(--bg);
+  color: var(--green);
   font-family: 'JetBrains Mono', Consolas, monospace;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   overflow: hidden;
+}
+
+/* CRT scanline + vignette overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.22) 3px,
+      rgba(0, 0, 0, 0.22) 4px
+    ),
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
 }
 
 #console {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  padding: 24px;
+  height: 100vh;
+  padding: 8px 10px;
   box-sizing: border-box;
+  overflow: hidden;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  text-shadow: 0 0 6px rgba(0, 255, 136, 0.35);
 }
 
+/* output fills remaining space and anchors its content to the BOTTOM, so the
+   prompt sits at the bottom like a real shell; old lines scroll up off the top. */
 #output {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  white-space: pre-wrap;
-  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   scroll-behavior: smooth;
 }
 
-.line {
-  margin-bottom: 6px;
+/* thin green scrollbar */
+#output::-webkit-scrollbar { width: 8px; }
+#output::-webkit-scrollbar-thumb { background: var(--dim); }
+
+.line { margin-bottom: 4px; }
+.line.cmd  { color: var(--dim); }
+.line.err  { color: var(--err); text-shadow: 0 0 6px rgba(255, 77, 77, 0.4); }
+.line.warn { color: var(--warn); }
+.line.flag {
+  color: var(--flag);
+  text-shadow: 0 0 10px rgba(125, 255, 191, 0.8);
+  font-size: 1.15em;
 }
 
 #inputLine {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  padding-top: 4px;
 }
 
 #prompt {
   flex-shrink: 0;
-  margin-right: 6px;
+  margin-right: 10px;
+  color: var(--green);
 }
 
+/* typed text mirror + block cursor replace the raw input */
+#typed { white-space: pre; }
+
+#cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--green);
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  animation: blink 1s steps(1) infinite;
+  box-shadow: 0 0 8px rgba(0, 255, 136, 0.7);
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* real input hidden, still captures keystrokes */
 #consoleInput {
-  background: transparent;
-  border: none;
-  color: #00ff88;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  outline: none;
-  flex: 1;
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 ::selection {
-  background: #00ff88;
+  background: var(--green);
   color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cursor { animation: none; }
+  #output { scroll-behavior: auto; }
 }

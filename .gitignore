@@ -1,0 +1,5 @@
+node_modules/
+*.log
+# Contains the real flag — never commit.
+SOLVE.md
+.claude/
